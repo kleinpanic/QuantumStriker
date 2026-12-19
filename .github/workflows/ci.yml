@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config \
+            libsdl2-dev libsdl2-ttf-dev libsdl2-gfx-dev libssl-dev
+
+      - name: Build
+        run: make CFLAGS="-Wall -Wextra -Werror -std=c99 -D_XOPEN_SOURCE=700 $(sdl2-config --cflags)"
+
+      - name: Smoke test (headless CLI flags)
+        run: |
+          ./Q-Striker --version | grep -F "$(sed -n 's/.*QUANTUM_STRIKER_VERSION "\(.*\)"/\1/p' src/version.h)"
+          ./Q-Striker --help
+          ./Q-Striker --highscores
+
+      - name: Check version consistency
+        run: python3 scripts/verify_version.py
