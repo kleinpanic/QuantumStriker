@@ -153,14 +153,18 @@ void* load_private_key(const char *username) {
     // Read the entire file into memory.
     fseek(fp, 0, SEEK_END);
     long fsize = ftell(fp);
+    if (fsize < 0) {
+        fclose(fp);
+        return NULL;
+    }
     fseek(fp, 0, SEEK_SET);
-    char *file_contents = malloc(fsize + 1);
+    char *file_contents = malloc((size_t)fsize + 1);
     if (!file_contents) {
         fclose(fp);
         return NULL;
     }
-    fread(file_contents, 1, fsize, fp);
-    file_contents[fsize] = '\0';
+    size_t nread = fread(file_contents, 1, (size_t)fsize, fp);
+    file_contents[nread] = '\0';
     fclose(fp);
     
     // Look for the PEM header.

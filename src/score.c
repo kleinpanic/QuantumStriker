@@ -18,7 +18,9 @@ int load_highscore_for_username(const char *username) {
         return 0;
     }
     int highscore = 0;
-    fscanf(file, "%d", &highscore);
+    if (fscanf(file, "%d", &highscore) != 1) {
+        highscore = 0;
+    }
     fclose(file);
     DEBUG_PRINT(2, 2, "Loaded highscore for user %s: %d", username, highscore);
     return highscore;

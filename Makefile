@@ -25,13 +25,19 @@ ifeq ($(CHECK_SDL2_GFX),no)
 $(error "SDL2_gfx not found. Please install the SDL2_gfx development package for your OS.")
 endif
 
-.PHONY: all debug clean
+CHECK_LIBCRYPTO := $(shell pkg-config --exists libcrypto && echo yes || echo no)
+ifeq ($(CHECK_LIBCRYPTO),no)
+$(error "OpenSSL libcrypto not found. Please install the OpenSSL development package (e.g. libssl-dev) for your OS.")
+endif
+
+.PHONY: all debug clean version
 
 all: $(TARGET)
 	@echo "Build complete."
 	@echo "QuantumStriker Makefile Version: $(VERSION)"
 	@rm -rf $(OBJDIR)
 
+debug: CFLAGS += -g
 debug: $(TARGET)
 	@echo "Debug build complete. Object files retained."
 	@echo "QuantumStriker Makefile Version: $(VERSION)"
